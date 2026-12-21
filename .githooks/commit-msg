@@ -1,5 +1,5 @@
 #!/bin/sh
-# Conventional Commits: type(scope): summary  (subject <= 72 chars)
+# Conventional Commits: type(scope): summary  (summary <= 72 chars, scope optional; Merge/Revert/fixup!/squash! exempt)
 msg=$(head -n1 "$1")
 case "$msg" in Merge\ *|Revert\ *|fixup!*|squash!*) exit 0;; esac
 if ! echo "$msg" | grep -Eq '^(feat|fix|docs|test|refactor|chore|build|ci|perf|style|revert)(\([a-z0-9._-]+\))?!?: .{1,72}$'; then
