@@ -1,0 +1,33 @@
+#!/bin/sh
+# 1) no direct commits to main  2) no secrets/big binaries  3) gdlint staged scripts
+branch=$(git symbolic-ref --short HEAD 2>/dev/null)
+if [ "$branch" = "main" ]; then
+  echo "REJECTED: no direct commits to main. Create a branch: git checkout -b task/<name>"
+  exit 1
+fi
+bad=$(git diff --cached --name-only --diff-filter=ACM | grep -Ei '(^|/)\.env($|\.)|\.(pem|key|pfx|p12)$')
+if [ -n "$bad" ]; then echo "REJECTED: secret-looking file staged:"; echo "$bad"; exit 1; fi
+for f in $(git diff --cached --name-only --diff-filter=ACM); do
+  size=$(git cat-file -s ":$f" 2>/dev/null)
+  if [ -n "$size" ] && [ "$size" -gt 5242880 ]; then
+    echo "REJECTED: $f is over 5 MB. Track binaries with Git LFS (see docs/git-workflow.md)."
+    exit 1
+  fi
+done
+if git diff --cached -U0 | grep -E '^\+' | grep -Eq 'BEGIN [A-Z ]*PRIVATE KEY|AKIA[0-9A-Z]{16}|sk-ant-[A-Za-z0-9_-]{10,}|ghp_[A-Za-z0-9]{30,}'; then
+  echo "REJECTED: staged changes contain a credential-looking string."
+  exit 1
+fi
+bp=.githooks/boundary-patterns.local
+if [ -f "$bp" ]; then
+  pat=$(grep -v '^[[:space:]]*#' "$bp" | grep -v '^[[:space:]]*$' | paste -sd'|' -)
+  if [ -n "$pat" ] && git diff --cached -U0 -- . ':(exclude).githooks' | grep -E '^\+' | grep -Eiq "$pat"; then
+    echo "REJECTED: staged changes reference another project. Keep project data separate (see CLAUDE.md Project Boundary)."
+    exit 1
+  fi
+fi
+files=$(git diff --cached --name-only --diff-filter=ACM | grep -E '^project/scripts/.*\.gd$')
+if [ -n "$files" ]; then
+  gdlint $files || { echo "REJECTED: gdlint failed on staged scripts."; exit 1; }
+fi
+exit 0

@@ -1,0 +1,20 @@
+[
+  {
+    "name": "inventory",
+    "file": "inventory.gd",
+    "test": "test_inventory.gd",
+    "prompt": "Write a GDScript 4 file named inventory.gd. It must declare `class_name Inventory` and `extends RefCounted`. Methods: `add_item(item_name: String, count: int = 1) -> void` adds count of an item; `remove_item(item_name: String, count: int = 1) -> bool` removes count and returns true, but if the item is missing or there is not enough it returns false and changes nothing; `get_count(item_name: String) -> int` returns 0 for unknown items; `total_items() -> int` returns the sum of all counts. Use static typing everywhere, tabs for indentation, snake_case, and keep lines under 100 characters."
+  },
+  {
+    "name": "ticket_queue",
+    "file": "ticket_queue.gd",
+    "test": "test_ticket_queue.gd",
+    "prompt": "Write a GDScript 4 file named ticket_queue.gd. It must declare `class_name TicketQueue` and `extends RefCounted`. A priority queue of help-desk tickets. `enqueue(ticket_id: String, priority: int) -> void`; `dequeue() -> String` removes and returns the ticket_id with the HIGHEST priority, and among equal priorities the one enqueued FIRST; it returns an empty string when the queue is empty; `peek() -> String` returns the same id without removing it (empty string when empty); `size() -> int`. Use static typing everywhere, tabs for indentation, snake_case, and keep lines under 100 characters."
+  },
+  {
+    "name": "shift_rank",
+    "file": "shift_rank.gd",
+    "test": "test_shift_rank.gd",
+    "prompt": "Write a GDScript 4 file named shift_rank.gd. It must declare `class_name ShiftRank` and `extends RefCounted`, with one static function `static func rank_for(tickets_resolved: int, sla_breaches: int) -> String`. Evaluate in this order and return the first match: more than 3 breaches -> \"F\"; at least 20 resolved and 0 breaches -> \"S\"; at least 15 resolved and at most 1 breach -> \"A\"; at least 10 resolved -> \"B\"; at least 5 resolved -> \"C\"; otherwise \"D\". Use static typing everywhere, tabs for indentation, and keep lines under 100 characters."
+  }
+]

@@ -1,0 +1,30 @@
+#!/bin/sh
+# Blocks deleting/force-pushing main, runs the headless tests, then an advisory AI review of the pushed diff.
+z=0000000000000000000000000000000000000000
+empty=4b825dc642cb6eb9a060e54bf8d69288fbee4904
+ranges=$(mktemp)
+while read lref lsha rref rsha; do
+  if [ "$lsha" = "$z" ]; then
+    if [ "$rref" = "refs/heads/main" ]; then echo "REJECTED: deleting main"; rm -f "$ranges"; exit 1; fi
+    continue
+  fi
+  if [ "$rref" = "refs/heads/main" ] && [ "$rsha" != "$z" ] && ! git merge-base --is-ancestor "$rsha" "$lsha" 2>/dev/null; then
+    echo "REJECTED: non-fast-forward (force) push to main. Use git revert instead."
+    rm -f "$ranges"; exit 1
+  fi
+  if [ "$rsha" = "$z" ]; then
+    base=$(git merge-base origin/main "$lsha" 2>/dev/null || echo "$empty")
+  else
+    base="$rsha"
+  fi
+  echo "$base $lsha" >> "$ranges"
+done
+cmd.exe //c run_tests.bat >/dev/null 2>&1
+rc=$?
+if [ $rc -ne 0 ]; then echo "REJECTED: test suite failed (exit $rc). Run run_tests.bat."; rm -f "$ranges"; exit 1; fi
+sort -u "$ranges" | while read base tip; do
+  git diff "$base" "$tip" -- . ':(exclude)project/addons/gut'
+done | sh scripts/ai-review.sh
+rc=$?
+rm -f "$ranges"
+exit $rc

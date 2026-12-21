@@ -1,0 +1,41 @@
+name: ci
+on:
+  push:
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Hook and AI-review logic tests (stubbed claude, no usage)
+        run: sh scripts/test-hooks.sh
+      - name: Pre-commit hook tests (main block, secrets, boundary list)
+        run: sh scripts/test-precommit.sh
+      - name: gdlint
+        run: |
+          pip install "gdtoolkit==4.*"
+          gdlint project/scripts/
+      - name: Godot 4.8 headless test suite
+        run: |
+          curl -sSLf -o godot.zip https://github.com/godotengine/godot/releases/download/4.8-stable/Godot_v4.8-stable_linux.x86_64.zip
+          unzip -q godot.zip && chmod +x Godot_v4.8-stable_linux.x86_64
+          G="$PWD/Godot_v4.8-stable_linux.x86_64"
+          cd project
+          "$G" --headless --import >/dev/null 2>&1 || true
+          "$G" --headless -s addons/gut/gut_cmdln.gd -gdir=res://tests/ -gprefix=test_ -gexit
+      - name: Seeded failure must be caught (exit 1 expected)
+        run: |
+          cd project
+          set +e
+          ../Godot_v4.8-stable_linux.x86_64 --headless -s addons/gut/gut_cmdln.gd -gdir=res://tests_gate_proof/ -gprefix=test_ -gexit
+          rc=$?
+          echo "exit=$rc"
+          [ "$rc" -eq 1 ]
+      - name: Secret scan (full history)
+        uses: gitleaks/gitleaks-action@v2
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

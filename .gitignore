@@ -1,0 +1,43 @@
+# Godot
+.godot/
+*.import
+export_presets.cfg
+*.translation
+
+# OS
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# Build
+build/
+export/
+*.pck
+*.zip
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# Logs
+*.log
+
+# Sensitive
+.env
+*.key
+*.pem
+# local evidence output from scripts/verify.ps1 and backup.ps1
+docs/verify/
+# per-machine list of other projects the pre-commit boundary check blocks
+.githooks/boundary-patterns.local
+.claude/settings.local.json
+tools/llm-router/logs/
+tools/llm-router/.claude-cheap-home/

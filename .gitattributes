@@ -1,0 +1,27 @@
+# Normalize all text to LF in the repo AND working tree (overrides core.autocrlf)
+* text=auto eol=lf
+*.bat text eol=crlf
+*.cmd text eol=crlf
+*.ps1 text eol=crlf
+.githooks/* text eol=lf
+# Godot text formats
+*.gd text
+*.tscn text
+*.tres text
+*.godot text
+*.cfg text
+*.uid text
+# Binary assets
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.webp binary
+*.ogg binary
+*.wav binary
+*.mp3 binary
+*.ttf binary
+*.otf binary
+*.res binary
+*.scn binary
+# Vendored third-party addon: hide from diffs/stats
+project/addons/gut/** linguist-vendored

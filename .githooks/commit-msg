@@ -1,0 +1,10 @@
+#!/bin/sh
+# Conventional Commits: type(scope): summary  (subject <= 72 chars)
+msg=$(head -n1 "$1")
+case "$msg" in Merge\ *|Revert\ *|fixup!*|squash!*) exit 0;; esac
+if ! echo "$msg" | grep -Eq '^(feat|fix|docs|test|refactor|chore|build|ci|perf|style|revert)(\([a-z0-9._-]+\))?!?: .{1,72}$'; then
+  echo "REJECTED: commit subject must be 'type(scope): summary' (<=72 chars)."
+  echo "Types: feat fix docs test refactor chore build ci perf style revert"
+  echo "Got: $msg"
+  exit 1
+fi
