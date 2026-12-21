@@ -56,7 +56,7 @@ Chk "V5" "deny rules + claudeMdExcludes configured" ($denyCount -ge 4 -and @($se
 $mcp = Get-Content .mcp.json -Raw
 Chk "V5" "MCP server pinned to exact version" ($mcp -match 'better-godot-mcp@\d+\.\d+\.\d+') ([regex]::Match($mcp, 'better-godot-mcp@[\d\.]+').Value)
 # V6 secrets in tracked files: regex must find nothing AND must catch a planted dummy
-$rx = 'sk-[A-Za-z0-9]{20,}|ghp_[A-Za-z0-9]{20,}|AKIA[0-9A-Z]{16}|BEGIN [A-Z ]*PRIVATE KEY'
+$rx = 'sk-[A-Za-z0-9]{20,}|ghp_[A-Za-z0-9]{20,}|github_pat_[A-Za-z0-9_]{20,}|AKIA[0-9A-Z]{16}|BEGIN [A-Z ]*PRIVATE KEY'
 $hits = @(git grep -nE $rx -- . ':!scripts/verify.ps1' ':!.githooks' ':!scripts/ai-review.sh' ':!scripts/test-hooks.sh' 2>$null)
 Chk "V6" "no credential patterns in tracked files" ($hits.Count -eq 0) "matches=$($hits.Count)"
 Chk "V6" "scanner positive control (planted dummy)" (("ghp_" + ("A" * 30)) -match $rx) "regex flags planted dummy"

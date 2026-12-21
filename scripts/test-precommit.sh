@@ -15,6 +15,7 @@ echo "x" > a.txt; git add a.txt; check "commit on main is blocked" 1 "$(hook)"; 
 git checkout -q -b task/t
 echo "x" > a.txt; git add a.txt; check "clean change on a task branch passes" 0 "$(hook)"; reset
 printf 'k = %s%s\n' "AKI" "AQWERTYUIOPASDFGH" > b.txt; git add b.txt; check "credential-looking string is blocked" 1 "$(hook)"; reset
+printf 'tok = %s%s\n' "github_" "pat_11ABCDEFG0123456789_abcdefghijklmnopqrstuv" > g.txt; git add g.txt; check "fine-grained GitHub token is blocked" 1 "$(hook)"; reset
 echo "SECRET=1" > .env; git add -f .env; check ".env file is blocked" 1 "$(hook)"; reset
 printf 'OtherProjectName\n# comment\n' > .githooks/boundary-patterns.local
 echo "see OtherProjectName notes" > c.txt; git add c.txt; check "name from boundary list is blocked" 1 "$(hook)"; reset

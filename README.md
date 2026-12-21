@@ -20,8 +20,8 @@ Requirements: Git (with Git Bash on Windows), Python 3 for `gdlint`, Godot 4.8. 
 git clone https://github.com/tcoats93/ai-dev-harness.git
 cd ai-dev-harness
 pip install "gdtoolkit==4.*"
-sh scripts/test-hooks.sh        # expect: passed=17 failed=0
-sh scripts/test-precommit.sh    # expect: passed=7 failed=0
+sh scripts/test-hooks.sh        # expect: passed=19 failed=0
+sh scripts/test-precommit.sh    # expect: passed=8 failed=0
 gdlint project/scripts/         # expect: Success: no problems found
 ```
 
@@ -69,7 +69,7 @@ Two lanes, picked by which command you launch:
 | Lane | Model | Used for |
 |---|---|---|
 | Subscription | Claude | Planning, specs, hard debugging, review, anything security-sensitive or that I will act on |
-| Local (free) | Qwen 3.8 27B on an RTX 3090 via Ollama | Boilerplate, tests from a spec, summaries, drafts, commit messages |
+| Local (free) | Qwen 3.8 27B on an RTX 3090 via Ollama | Boilerplate, code against frozen tests, summaries, drafts, commit messages |
 
 Rule: if a machine check can grade the output, try local first. After 2 failed rounds, escalate to Claude.
 
@@ -92,8 +92,8 @@ The local lane has no Claude credentials and never forwards subscription traffic
 
 | Item | Status | Evidence |
 |---|---|---|
-| Hook and review logic | Verified | `test-hooks.sh` 17 of 17 in CI and on Windows |
-| Pre-commit hook | Verified | `test-precommit.sh` 7 of 7 (Linux, 2026-12-21). Removing the boundary check makes its test fail (revert proof) |
+| Hook and review logic | Verified | `test-hooks.sh` 19 of 19 in CI and on Windows |
+| Pre-commit hook | Verified | `test-precommit.sh` 8 of 8. Removing the boundary check makes its test fail (revert proof) |
 | Godot test suite | Verified | 4 of 4 pass headless on Linux (2026-12-21). CI runs it on every push |
 | Seeded failure is caught | Verified | `tests_gate_proof` exits 1 |
 | gdlint | Verified | clean (2026-12-21) |
@@ -118,7 +118,7 @@ Built with Claude Code. I designed the workflow, the rules and the gates, chose 
 ## Limitations
 
 - The AI pre-push review fails open. The credential regex still blocks, but a Claude outage means no AI review.
-- The secret regex in the hooks is homegrown. CI adds gitleaks as the stronger check.
+- The secret regex in the hooks is homegrown (private keys, AWS key IDs, Anthropic keys, classic and fine-grained GitHub tokens). It scans the net diff of a push, so CI adds a full-history gitleaks scan as the stronger check.
 - Eval samples are tiny (3 tasks, 58 calls). They show direction, not a rate.
 - CI cannot run the local lane (no GPU) or the PowerShell health check; those run on my PC.
 - Windows-first: the PowerShell scripts and `.bat` launchers target Windows 11.

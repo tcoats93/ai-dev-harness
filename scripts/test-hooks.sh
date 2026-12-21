@@ -23,6 +23,7 @@ calls() { wc -l < "$STUB_LOG" | tr -d ' '; }
 run() { PATH="$work/bin:$PATH" STUB_MODE="$1" sh scripts/ai-review.sh < "$2" > "$work/out" 2>&1; echo $?; }
 clean="$work/clean.diff"; printf '+++ b/a.gd\n+var x: int = 1\n' > "$clean"
 secret="$work/secret.diff"; printf '+++ b/c.txt\n+key = %s%s\n' "AKI" "AIOSFODNN7EXAMPLE" > "$secret"
+pat="$work/pat.diff"; printf '+++ b/d.txt\n+tok = %s%s\n' "github_" "pat_11ABCDEFG0123456789_abcdefghijklmnopqrstuv" > "$pat"
 big="$work/big.diff"; awk 'BEGIN{for(i=0;i<5000;i++) print "+var v" i ": int = 1"}' > "$big"
 empty="$work/empty.diff"; : > "$empty"
 
@@ -37,6 +38,7 @@ rc=$(run ok "$clean"); grep -q "REVIEW SKIPPED" "$work/out"; check "normal OK re
 c0=$(calls); rc=$(run ok "$secret"); check "credential in diff blocked by scan" 1 "$rc"; check "  ...without calling claude" 0 $(( $(calls) - c0 ))
 c0=$(calls); rc=$(PATH="$work/bin:$PATH" STUB_MODE=ok SKIP_AI_REVIEW=1 sh scripts/ai-review.sh < "$clean" >/dev/null 2>&1; echo $?); check "SKIP_AI_REVIEW=1 passes clean diff" 0 "$rc"; check "  ...without calling claude" 0 $(( $(calls) - c0 ))
 rc=$(PATH="$work/bin:$PATH" STUB_MODE=ok SKIP_AI_REVIEW=1 sh scripts/ai-review.sh < "$secret" >/dev/null 2>&1; echo $?); check "SKIP flag does NOT skip credential scan" 1 "$rc"
+c0=$(calls); rc=$(run ok "$pat"); check "fine-grained GitHub token blocked by scan" 1 "$rc"; check "  ...without calling claude" 0 $(( $(calls) - c0 ))
 rc=$(run ok "$big"); check "oversize diff passes" 0 "$rc"; grep -q 'NOTE: diff is' "$work/out"; check "  ...truncation notice printed" 0 $?
 rc=$(run ok "$empty"); check "empty diff passes" 0 "$rc"
 echo "passed=$pass failed=$fail"

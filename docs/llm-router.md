@@ -17,7 +17,7 @@ No gateway or proxy package is installed (LiteLLM was dropped: two credential-st
 | Planning, architecture, spec interviews, DA #1/#2, hard debugging | subscription |
 | Ship-gate review, security-sensitive changes, anything Tyler will act on | subscription |
 | Boilerplate GDScript, scene wiring, renaming, formatting, docstrings | local |
-| Writing GUT tests from an existing spec | local, then gdlint + GUT decide |
+| Writing GUT tests from an existing spec | subscription (the local qa-tester ran away in the smoke test, see docs/studio/README.md) |
 | File summaries, grep-and-report, log triage, commit-message drafts | local |
 | Local result fails gdlint/GUT twice | escalate to subscription |
 
@@ -72,7 +72,7 @@ No Anthropic API key exists, so no Claude-via-API lane and no automatic subscrip
 
 ### Empty-reply rate (ticket_queue retry prompt, 8 calls, num_predict 8000)
 
-1 of 8 replies was empty. The empty one hit done_reason=length (8000 tokens, 25189 chars of thinking, no answer). The other 7 ended stop with 3416-6270 tokens. So empty means the thinking budget ran out. Lane policy: treat an empty reply as a retry trigger, and count it as one of the 3 retries before escalating. Sample size is small; rate is indicative only. Script: `tools/llm-router/eval/empty-rate.ps1`.
+1 of 8 replies was empty. The empty one hit done_reason=length (8000 tokens, 25189 chars of thinking, no answer). The other 7 ended stop with 3416-6270 tokens. So empty means the thinking budget ran out. Lane policy: an empty reply counts as one failed round; after 2 failed rounds, escalate to the subscription. Sample size is small; rate is indicative only. Script: `tools/llm-router/eval/empty-rate.ps1`.
 
 ### Candidate: qwen3.8:27b (2026-12-20) - now the default (qwen3.8-27b-cc, built from tools/llm-router/Modelfile.qwen38)
 

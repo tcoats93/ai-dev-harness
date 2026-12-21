@@ -9,7 +9,7 @@ skipped() { echo "!! REVIEW SKIPPED !! $1"; d="${REVIEW_LOG_DIR:-$(git rev-parse
 cat > "$tmp"
 size=$(wc -c < "$tmp" | tr -d ' ')
 if [ "$size" -eq 0 ]; then echo "AI review: nothing to review"; exit 0; fi
-if grep -E '^\+' "$tmp" | grep -Eq 'BEGIN [A-Z ]*PRIVATE KEY|AKIA[0-9A-Z]{16}|sk-ant-[A-Za-z0-9_-]{10,}|ghp_[A-Za-z0-9]{30,}'; then
+if grep -E '^\+' "$tmp" | grep -Eq 'BEGIN [A-Z ]*PRIVATE KEY|AKIA[0-9A-Z]{16}|sk-ant-[A-Za-z0-9_-]{10,}|ghp_[A-Za-z0-9]{30,}|github_pat_[A-Za-z0-9_]{20,}'; then
   echo "REJECTED: pushed diff contains a credential-looking string."
   exit 1
 fi

@@ -33,7 +33,7 @@ Tyler is owner and creative director. The studio is seven roles in `.claude/agen
 
 ## Lanes
 
-- Local: `tools\llm-router\claude-cheap.ps1` (Qwen3.8 on the 3090, free). Good for writer, qa-tester and a one-file engineer task. If a reply comes back empty, retry once, then switch lane.
+- Local: `tools\llm-router\claude-cheap.ps1` (Qwen3.8 on the 3090, free). Good for writer and a one-file engineer task against frozen tests. An empty reply counts as a failed round: retry once, then switch lane.
 - Claude: plain `claude`. Producer, designers and reviewer.
 - Log every task in `docs/usage-log.md`. Twenty rows before any automatic routing.
 
