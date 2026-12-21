@@ -66,7 +66,7 @@ Solo developer using AI agents as the dev team.
 - ALWAYS git add explicit file paths, never a folder or -A, so uncommitted work like docs/specs/ cannot be swept in.
 - Main branch: `main` — always clean, always passes tests
 - Task branches: `task/<slug>`, `fix/<slug>`, `refactor/<slug>`
-- Commit messages: imperative mood, <72 chars first line
+- Commit messages: Conventional Commits, imperative mood, summary <= 72 chars (enforced by .githooks/commit-msg)
 - Tag after each shipped feature: `v0.1.0`, `v0.2.0`, etc.
 - Never force-push to main
 

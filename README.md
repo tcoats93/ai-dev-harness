@@ -93,7 +93,7 @@ The local lane has no Claude credentials and never forwards subscription traffic
 | Item | Status | Evidence |
 |---|---|---|
 | Hook and review logic | Verified | `test-hooks.sh` 19 of 19 in CI and on Windows |
-| Pre-commit hook | Verified | `test-precommit.sh` 8 of 8. Removing the boundary check makes its test fail (revert proof) |
+| Pre-commit hook | Verified | `test-precommit.sh` 8 of 8 in CI and on Windows (2026-12-21). Removing the boundary check, or the fine-grained token pattern, makes its test fail (revert proofs) |
 | Godot test suite | Verified | 4 of 4 pass headless on Linux (2026-12-21). CI runs it on every push |
 | Seeded failure is caught | Verified | `tests_gate_proof` exits 1 |
 | gdlint | Verified | clean (2026-12-21) |
