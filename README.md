@@ -92,13 +92,14 @@ The local lane has no Claude credentials and never forwards subscription traffic
 
 | Item | Status | Evidence |
 |---|---|---|
-| Hook and review logic | Verified | `test-hooks.sh` 17 of 17 (Linux, 2026-12-21). CI runs it on every push |
+| Hook and review logic | Verified | `test-hooks.sh` 17 of 17 in CI and on Windows |
 | Pre-commit hook | Verified | `test-precommit.sh` 7 of 7 (Linux, 2026-12-21). Removing the boundary check makes its test fail (revert proof) |
 | Godot test suite | Verified | 4 of 4 pass headless on Linux (2026-12-21). CI runs it on every push |
 | Seeded failure is caught | Verified | `tests_gate_proof` exits 1 |
 | gdlint | Verified | clean (2026-12-21) |
 | Local lane self-checks, evals, studio smoke test | Verified on my PC before extraction | Results recorded in `docs/llm-router.md` and `docs/studio/README.md` |
-| `verify.ps1`, `smoke-studio.ps1`, `backup.ps1`, `setup-model.ps1`, eval scripts | Written, re-run pending | Edited for this repo (Godot path from `GODOT_EXE`, default model now qwen3.8). Not re-run since the edit |
+| `verify.ps1`, `install-hooks.ps1` | Verified on Windows 11 | 2026-12-21 run on this repo: 17 PASS, 0 FAIL, 1 UNKN (no global-settings baseline recorded yet) |
+| `smoke-studio.ps1`, `backup.ps1`, `setup-model.ps1`, eval scripts | Written, re-run pending | Edited for this repo (Godot path from `GODOT_EXE`, default model now qwen3.8). Not re-run since the edit |
 | Reviewer catching a planted bug | Not proven | Only its report format has been tested |
 | Multi-file features, long sessions | Not proven | Every test so far is a small, single-file feature |
 
@@ -119,7 +120,7 @@ Built with Claude Code. I designed the workflow, the rules and the gates, chose 
 - The AI pre-push review fails open. The credential regex still blocks, but a Claude outage means no AI review.
 - The secret regex in the hooks is homegrown. CI adds gitleaks as the stronger check.
 - Eval samples are tiny (3 tasks, 58 calls). They show direction, not a rate.
-- CI cannot run the local lane (no GPU) or the PowerShell health check.
+- CI cannot run the local lane (no GPU) or the PowerShell health check; those run on my PC.
 - Windows-first: the PowerShell scripts and `.bat` launchers target Windows 11.
 - The demo feature's two gates were recorded while I had the setup run end to end unattended. The gate records say so. The rule for every other feature is both gates, with me deciding each one.
 
